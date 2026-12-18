@@ -1,78 +1,121 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <!-- Required meta tags -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-giJF6kkoqNQ00vy+HMDP7azOuL0xtbfIcaT9wjKHr8RbDVddVHyTfAAsrekwKmP1" crossorigin="anonymous">
-
-    <style>
-      .richi-thumbnail {
-          width: 90px;
-      }
-    </style>
     <title>richi's startpage</title>
+    <style>
+      :root {
+        --bg: #fff;
+        --fg: #212529;
+        --muted: #6c757d;
+        --tile: #f8f9fa;
+        --border: #dee2e6;
+        --link: #0d6efd;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #16181d;
+          --fg: #e6e6e6;
+          --muted: #9aa0a6;
+          --tile: #22252b;
+          --border: #343841;
+          --link: #6ea8fe;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 1rem;
+        background: var(--bg);
+        color: var(--fg);
+        font-family: system-ui, sans-serif;
+      }
+      main { max-width: 960px; margin: 0 auto; }
+      h1 { font-weight: 500; }
+      h2 {
+        margin: 1.5rem 0 .5rem;
+        font-size: .8rem;
+        font-weight: 600;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      a { color: var(--link); }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+        gap: .75rem;
+      }
+      .tile {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        aspect-ratio: 1;
+        background: var(--tile);
+        border: 1px solid var(--border);
+        border-radius: .5rem;
+      }
+      .tile:hover, .tile:focus-visible { border-color: var(--link); }
+      .tile img { width: 48px; height: 48px; object-fit: contain; }
+      .tile span { font-size: .9rem; text-align: center; color: var(--fg); text-decoration: none; }
+    </style>
   </head>
   <body>
-    <div class="container">
+    <main>
       <h1>richi's startpage</h1>
-    </div>
+      <div id="groups"></div>
+    </main>
 
-    <div class="container">
+    <script>
+      // To add a link: put an entry in a group. Without `icon`, the name is shown as text.
+      const groups = [
+        { name: "Google", links: [
+          { name: "gmail",    url: "https://mail.google.com/",    icon: "icons/gmail.ico" },
+          { name: "calendar", url: "https://calendar.google.com/", icon: "icons/calendar.ico" },
+        ]},
+        { name: "Media", links: [
+          { name: "spotify", url: "https://open.spotify.com/", icon: "icons/spotify.ico" },
+          { name: "youtube", url: "https://youtube.com/",      icon: "icons/youtube.png" },
+          { name: "twitch",  url: "https://www.twitch.tv/",    icon: "icons/twitch.ico" },
+        ]},
+        { name: "Chess", links: [
+          { name: "lichess",   url: "https://lichess.org",       icon: "icons/lichess.svg" },
+          { name: "chessable", url: "https://www.chessable.com", icon: "icons/chessable.ico" },
+        ]},
+        { name: "Local", links: [
+          { name: "CUPS",      url: "http://localhost:631/" },
+          { name: "Syncthing", url: "http://localhost:8384/" },
+        ]},
+      ];
 
-      <div class="row py-2">
-        <div class="col-sm-1">
-          <a href="https://mail.google.com/">
-            <img src="https://ssl.gstatic.com/ui/v1/icons/mail/rfr/gmail.ico" class="img-thumbnail richi-thumbnail" alt="gmail">
-          </a>
-        </div>
-        <div class="col-sm-1">
-          <a href="https://calendar.google.com/">
-            <img src="https://calendar.google.com/googlecalendar/images/favicons_2020q4/calendar_31_256.ico" class="img-thumbnail richi-thumbnail" alt="google calendar">
-          </a>
-        </div>
-      </div>
-
-      <div class="row py-2">
-        <div class="col-sm-1">
-          <a href="https://open.spotify.com/">
-            <img src="https://open.spotifycdn.com/cdn/images/favicon.5cb2bd30.ico" class="img-thumbnail richi-thumbnail" alt="spotify">
-          </a>
-        </div>
-        <div class="col-sm-1">
-          <a href="https://youtube.com/">
-            <img src="https://www.youtube.com/s/desktop/2a49de5e/img/favicon_144.png" class="img-thumbnail richi-thumbnail" alt="youtube">
-          </a>
-        </div>
-        <div class="col-sm-1">
-          <a href="https://www.twitch.tv/">
-            <img src="https://www.twitch.tv/favicon.ico" class="img-thumbnail richi-thumbnail" alt="twitch">
-          </a>
-        </div>
-      </div>
-
-      <div class="row py-2">
-        <div class="col-sm-1">
-          <a href="https://lichess.org">
-            <img src="https://lichess1.org/assets/_MGIaHK/logo/lichess.svg" class="img-thumbnail richi-thumbnail" alt="lichess">
-          </a>
-        </div>
-        <div class="col-sm-1">
-          <a href="https://www.chessable.com">
-            <img src="https://www.chessable.com/img/fav/favicon.ico?v=6" class="img-thumbnail richi-thumbnail" alt="chessable">
-          </a>
-        </div>
-      </div>
-
-      <p>
-        <ul class="list-unstyled">
-          <li><a href="http://localhost:631/">CUPS</a></li>
-          <li><a href="http://localhost:8384/">Syncthing</a></li>
-        </ul>
-      </p>
-
-      <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta1/dist/js/bootstrap.bundle.min.js" integrity="sha384-ygbV9kiqUc6oa4msXn9868pTtWMgiQaeYH7/t7LECLbyPA2x65Kgf80OJFdroafW" crossorigin="anonymous"></script>
+      const root = document.getElementById("groups");
+      for (const group of groups) {
+        const section = document.createElement("section");
+        const title = document.createElement("h2");
+        title.textContent = group.name;
+        const grid = document.createElement("div");
+        grid.className = "grid";
+        for (const link of group.links) {
+          const a = document.createElement("a");
+          a.href = link.url;
+          a.className = "tile";
+          a.title = link.name;
+          if (link.icon) {
+            const img = document.createElement("img");
+            img.src = link.icon;
+            img.alt = link.name;
+            a.append(img);
+          } else {
+            const span = document.createElement("span");
+            span.textContent = link.name;
+            a.append(span);
+          }
+          grid.append(a);
+        }
+        section.append(title, grid);
+        root.append(section);
+      }
+    </script>
   </body>
 </html>
