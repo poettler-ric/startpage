@@ -91,25 +91,27 @@
     </main>
 
     <script>
-      // To add a link: put an entry in a group. Without `icon`, the name is shown as text.
+      // To add a link, add an entry to a group. Without `icon` the name is shown as text.
       // `key` is the keyboard shortcut (press Esc first if the search box has focus).
       const groups = [
-        { name: "Google", links: [
-          { name: "gmail",    url: "https://mail.google.com/", key: "m",    icon: "icons/gmail.ico" },
-          { name: "calendar", url: "https://calendar.google.com/", key: "c", icon: "icons/calendar.ico" },
+        { name: "Mail & Calendar", links: [
+          { name: "gmail",           url: "https://mail.google.com/",     key: "m", icon: "icons/gmail.ico" },
+          { name: "calendar",        url: "https://calendar.google.com/", key: "c", icon: "icons/calendar.ico" },
+          { name: "proton mail",     url: "https://mail.proton.me/",      key: "e", icon: "icons/protonmail.svg" },
+          { name: "proton calendar", url: "https://calendar.proton.me/",  key: "a", icon: "icons/protoncalendar.svg" },
         ]},
         { name: "Media", links: [
-          { name: "spotify", url: "https://open.spotify.com/", key: "s", icon: "icons/spotify.ico" },
-          { name: "youtube", url: "https://youtube.com/", key: "y",      icon: "icons/youtube.png" },
-          { name: "twitch",  url: "https://www.twitch.tv/", key: "t",    icon: "icons/twitch.ico" },
+          { name: "spotify",   url: "https://open.spotify.com/", key: "s", icon: "icons/spotify.ico" },
+          { name: "youtube",   url: "https://youtube.com/",      key: "y", icon: "icons/youtube.png" },
+          { name: "twitch",    url: "https://www.twitch.tv/",    key: "t", icon: "icons/twitch.ico" },
         ]},
         { name: "Chess", links: [
-          { name: "lichess",   url: "https://lichess.org", key: "l",       icon: "icons/lichess.svg" },
+          { name: "lichess",   url: "https://lichess.org",       key: "l", icon: "icons/lichess.svg" },
           { name: "chessable", url: "https://www.chessable.com", key: "h", icon: "icons/chessable.ico" },
         ]},
         { name: "Local", links: [
-          { name: "CUPS",      url: "http://localhost:631/", key: "p" },
-          { name: "Syncthing", url: "http://localhost:8384/", key: "n" },
+          { name: "CUPS",      url: "http://localhost:631/",     key: "p" },
+          { name: "Syncthing", url: "http://localhost:8384/",    key: "n" },
         ]},
       ];
 
@@ -124,64 +126,70 @@
         g:  "https://www.google.com/search?q={}",
       };
 
-      document.getElementById("search").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const text = document.getElementById("q").value.trim();
-        if (!text) return;
-        const [first, ...rest] = text.split(/\s+/);
-        const query = rest.join(" ");
-        const template = query && shortcuts[first.toLowerCase()];
-        location.href = (template || defaultEngine).replace("{}", encodeURIComponent(template ? query : text));
-      });
+      const input = document.getElementById("q");
+      const urlByKey = new Map();
 
-      const byKey = new Map();
-      const root = document.getElementById("groups");
-      for (const group of groups) {
+      function createTile(link) {
+        const tile = document.createElement("a");
+        tile.href = link.url;
+        tile.className = "tile";
+        tile.title = link.name;
+
+        if (link.icon) {
+          const img = document.createElement("img");
+          img.src = link.icon;
+          img.alt = link.name;
+          tile.append(img);
+        } else {
+          const label = document.createElement("span");
+          label.textContent = link.name;
+          tile.append(label);
+        }
+
+        if (link.key) {
+          const kbd = document.createElement("kbd");
+          kbd.textContent = link.key;
+          tile.append(kbd);
+          urlByKey.set(link.key, link.url);
+        }
+        return tile;
+      }
+
+      function createGroup(group) {
         const section = document.createElement("section");
         const title = document.createElement("h2");
         title.textContent = group.name;
         const grid = document.createElement("div");
         grid.className = "grid";
-        for (const link of group.links) {
-          const a = document.createElement("a");
-          a.href = link.url;
-          a.className = "tile";
-          a.title = link.name;
-          if (link.icon) {
-            const img = document.createElement("img");
-            img.src = link.icon;
-            img.alt = link.name;
-            a.append(img);
-          } else {
-            const span = document.createElement("span");
-            span.textContent = link.name;
-            a.append(span);
-          }
-          if (link.key) {
-            const kbd = document.createElement("kbd");
-            kbd.textContent = link.key;
-            a.append(kbd);
-            byKey.set(link.key, link.url);
-          }
-          grid.append(a);
-        }
+        grid.append(...group.links.map(createTile));
         section.append(title, grid);
-        root.append(section);
+        return section;
       }
 
+      document.getElementById("groups").append(...groups.map(createGroup));
+
+      document.getElementById("search").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const text = input.value.trim();
+        if (!text) return;
+        const [first, ...rest] = text.split(/\s+/);
+        const query = rest.join(" ");
+        const template = query && shortcuts[first.toLowerCase()];
+        location.href = template
+          ? template.replace("{}", encodeURIComponent(query))
+          : defaultEngine.replace("{}", encodeURIComponent(text));
+      });
+
       // Keyboard: "/" focuses search, Esc leaves it, a tile's key opens it.
-      const input = document.getElementById("q");
       document.addEventListener("keydown", (e) => {
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         if (document.activeElement === input) {
           if (e.key === "Escape") input.blur();
-          return;
-        }
-        if (e.key === "/") {
+        } else if (e.key === "/") {
           e.preventDefault();
           input.focus();
-        } else if (byKey.has(e.key.toLowerCase())) {
-          location.href = byKey.get(e.key.toLowerCase());
+        } else if (urlByKey.has(e.key.toLowerCase())) {
+          location.href = urlByKey.get(e.key.toLowerCase());
         }
       });
     </script>
