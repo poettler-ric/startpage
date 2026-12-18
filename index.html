@@ -57,6 +57,17 @@
         border-radius: .5rem;
       }
       .tile:hover, .tile:focus-visible { border-color: var(--link); }
+      form.search { margin: 1rem 0 0; }
+      .search input {
+        width: 100%;
+        padding: .6rem .9rem;
+        font: inherit;
+        color: var(--fg);
+        background: var(--tile);
+        border: 1px solid var(--border);
+        border-radius: .5rem;
+      }
+      .search input:focus { outline: none; border-color: var(--link); }
       .tile img { width: 48px; height: 48px; object-fit: contain; }
       .tile span { font-size: .9rem; text-align: center; color: var(--fg); text-decoration: none; }
     </style>
@@ -64,6 +75,9 @@
   <body>
     <main>
       <h1>richi's startpage</h1>
+      <form class="search" id="search" autocomplete="off">
+        <input id="q" type="search" placeholder="Search (yt, li, w, gh + space for shortcuts)" autofocus>
+      </form>
       <div id="groups"></div>
     </main>
 
@@ -88,6 +102,27 @@
           { name: "Syncthing", url: "http://localhost:8384/" },
         ]},
       ];
+
+      // Default search engine and shortcuts ("yt cats" searches YouTube for "cats").
+      // `{}` in a URL is replaced by the URL-encoded query.
+      const defaultEngine = "https://duckduckgo.com/?q={}";
+      const shortcuts = {
+        yt: "https://www.youtube.com/results?search_query={}",
+        li: "https://lichess.org/@/{}",
+        w:  "https://en.wikipedia.org/w/index.php?search={}",
+        gh: "https://github.com/search?q={}",
+        g:  "https://www.google.com/search?q={}",
+      };
+
+      document.getElementById("search").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const text = document.getElementById("q").value.trim();
+        if (!text) return;
+        const [first, ...rest] = text.split(/\s+/);
+        const query = rest.join(" ");
+        const template = query && shortcuts[first.toLowerCase()];
+        location.href = (template || defaultEngine).replace("{}", encodeURIComponent(template ? query : text));
+      });
 
       const root = document.getElementById("groups");
       for (const group of groups) {
